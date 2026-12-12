@@ -1,68 +1,95 @@
-# grill-me (one question at a time) for Claude Code
+# Grill Me for Claude Code and Codex
 
-A Claude Code skill that stress-tests your plan, idea or design by asking you questions **one at a
-time**, each as its own clickable card instead of a wall of text.
+Stress-test a plan, idea, or design **one question at a time**. Grill Me reads the relevant files,
+asks about the decision that matters most, and waits for your answer before choosing the next question.
 
-Each question comes with:
-
-- a **recommended** answer, listed first,
-- 2–3 real alternatives, each with a one-line trade-off,
-- an **Other** box for writing your own answer.
-
-Each answer shapes the next question. When nothing important is left open, Claude posts a short
-recap of what you decided and goes straight into the task using your answers.
-
-## Why
-
-The popular `grill-me` skill dumps its questions in chat, so you have to scroll up and answer them
-all at once. Google Antigravity's built-in `/grill-me` command asks one question at a time with a
-recommended answer and a write-in box, which is much nicer to use. This skill brings that experience
-to Claude Code by using Claude Code's built-in `AskUserQuestion` tool.
+When there are clear choices, the question card puts a recommended answer first, explains the
+trade-offs, and lets you write your own answer. If Codex has no card UI available, it asks one
+question in chat and waits for your reply.
 
 ## Install
 
-Copy the skill folder into your personal Claude Code skills folder:
+Clone the repository once.
 
-```bash
+```sh
 git clone https://github.com/robbiemueller/grill-me.git
-mkdir -p ~/.claude/skills
-cp -r grill-me/skills/grill-me ~/.claude/skills/
+cd grill-me
 ```
 
-On Windows (PowerShell):
+Run the commands for your assistant from the repository root. You can install both.
+
+### Claude Code
+
+Use [the Claude Code skill](skills/grill-me/SKILL.md) for Claude's `AskUserQuestion` cards.
+
+**macOS or Linux**
+
+```sh
+mkdir -p ~/.claude/skills
+cp -R skills/grill-me ~/.claude/skills/
+```
+
+**Windows PowerShell**
 
 ```powershell
-git clone https://github.com/robbiemueller/grill-me.git
 New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
-Copy-Item -Recurse grill-me\skills\grill-me "$HOME\.claude\skills\"
+Copy-Item -Recurse -Force skills\grill-me "$HOME\.claude\skills\"
 ```
 
-To use it in a single project only, copy it to `.claude/skills/grill-me/` inside that project.
+For a single project, copy the folder to `.claude/skills/grill-me/` in that project.
 
-Start a new Claude Code session afterwards, since skills load when a session starts.
+### Codex
+
+Use [the Codex skill](codex/skills/grill-me/SKILL.md) for Codex question cards in regular chat and Plan mode.
+Copy the whole folder to include its display metadata.
+
+**macOS or Linux**
+
+```sh
+mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
+cp -R codex/skills/grill-me "${CODEX_HOME:-$HOME/.codex}/skills/"
+```
+
+**Windows PowerShell**
+
+```powershell
+$codexHome = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { "$HOME\.codex" }
+New-Item -ItemType Directory -Force "$codexHome\skills" | Out-Null
+Copy-Item -Recurse -Force codex\skills\grill-me "$codexHome\skills\"
+```
+
+For a single project, copy the folder to `.agents/skills/grill-me/` in that project.
 
 ## Use
 
-```
-/grill-me add per-user rate limiting to the bookmarks API
+Start a new session after installation. Try the same request in either assistant.
+
+**Claude Code**
+
+```text
+/grill-me I want to add per-user rate limits to the bookmarks API. Write a plan first.
 ```
 
-or just say "grill me on …", "stress-test this plan" or "poke holes in this".
+**Codex**
 
-- It reads your code and files first, and doesn't ask what it can find out itself.
-- About every 8 questions it checks whether to wrap up, keep going, or go deeper on one area.
-- Say "stop" or "wrap up" at any time. It uses the recommended answer for anything left open.
-- Ask for a plan first ("plan this", "/plan") and it writes a plan and waits for your approval
-  before changing anything.
-- If there's nothing to build (you only wanted to stress-test an idea), it ends with the recap and a
-  suggested next step.
+```text
+$grill-me I want to add per-user rate limits to the bookmarks API. Write a plan first.
+```
+
+You can also say "grill me on this idea" in either assistant.
+
+- About every eight questions, choose whether to wrap up, keep going, or dig deeper.
+- Say "wrap up" at any time to see the decisions, remaining risks, and proposed defaults.
+- Ask for a plan first to review it before any changes. If you requested implementation after
+  the interview, the assistant uses your answers to proceed within its current permissions.
+- If you only wanted to test an idea, the interview ends with a recap and one suggested next step.
 
 ## Credits
 
-The grill-me idea comes from [Matt Pocock's skills](https://github.com/mattpocock/skills). The
-one-question-at-a-time flow is modelled on Google Antigravity's built-in `/grill-me` command. This
-skill is an independent rewrite for Claude Code and isn't affiliated with either.
+The grill-me idea comes from [Matt Pocock's skills](https://github.com/mattpocock/skills).
+Google Antigravity's built-in `/grill-me` command inspired the one-question-at-a-time flow.
+These independent adaptations for Claude Code and Codex are unaffiliated with either source.
 
 ## License
 
-MIT
+[MIT](LICENSE)
